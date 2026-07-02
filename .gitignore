@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data/examples_ai_flashcard/
+checkpoints/
+.pytest_cache/
+.superpowers/sdd/task-*-brief.md
+.superpowers/sdd/task-*-report.md
+.superpowers/sdd/review-*.diff

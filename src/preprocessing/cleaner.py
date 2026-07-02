@@ -19,7 +19,7 @@ def clean_text(text: str) -> str:
         text = re.sub(pattern, '', text, flags=re.IGNORECASE)
         
     # Remove bullet points at the start of lines
-    text = re.sub(r'^\s*[•*\-+]\s*', '', text, flags=re.MULTILINE)
+    text = re.sub(r'^\s*(?:[•*]\s*|[-+]\s+)', '', text, flags=re.MULTILINE)
         
     # Replace multiple spaces on each line with a single space, and strip lines
     lines = [re.sub(r'[ \t]+', ' ', line).strip() for line in text.splitlines()]

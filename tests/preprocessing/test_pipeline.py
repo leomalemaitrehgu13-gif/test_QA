@@ -35,3 +35,41 @@ def test_run_preprocessing_pipeline_pptx(mock_chunk, mock_clean, mock_extract):
 def test_run_preprocessing_pipeline_invalid():
     with pytest.raises(ValueError, match="Unsupported file extension"):
         run_preprocessing_pipeline("test.txt")
+
+def test_clean_and_chunk_integration():
+    from src.preprocessing.cleaner import clean_text
+    from src.preprocessing.chunker import chunk_text
+
+    raw_text = """
+    Trường Đại học Kỹ thuật – Công nghệ Cần Thơ
+    Khoa Công nghệ Thông tin
+    Trí tuệ nhân tạo
+    
+    * Đây là câu thứ nhất có độ dài đủ lớn để kiểm tra việc làm sạch và chia đoạn.
+    • Câu thứ hai tiếp nối câu thứ nhất để tăng số lượng từ trong đoạn văn này.
+    - Câu thứ ba được thêm vào nhằm kiểm tra việc loại bỏ các dấu đầu dòng.
+    + Câu thứ tư cũng có các ký tự dấu đầu dòng cần phải được làm sạch hoàn toàn.
+    
+    Trang 10
+    1 / 5
+    """
+    cleaned = clean_text(raw_text)
+    
+    # Assert that cleaner did its job
+    assert "Trường Đại học" not in cleaned
+    assert "Trang 10" not in cleaned
+    assert "1 / 5" not in cleaned
+    assert "*" not in cleaned
+    assert "•" not in cleaned
+    assert "-" not in cleaned
+    assert "+" not in cleaned
+    
+    # Now run chunker on the cleaned text
+    # We use small min/max to force chunking on our short text
+    chunks = chunk_text(cleaned, min_words=10, max_words=50, overlap=5)
+    
+    assert len(chunks) >= 1
+    for chunk in chunks:
+        assert len(chunk.split()) <= 50
+        # Verify the content has no bullet points
+        assert not chunk.startswith(("*", "•", "-", "+"))

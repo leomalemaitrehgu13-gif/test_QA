@@ -29,18 +29,24 @@ def train_model(epochs: int = 5, batch_size: int = 8, output_dir: str = "./resul
         inputs = []
         targets = []
         for context, answer, question in zip(examples["context"], examples["answer"], examples["question"]):
+            # Convert None or non-string values to empty strings
+            c_str = context if isinstance(context, str) else ""
+            a_str = answer if isinstance(answer, str) else ""
+            q_str = question if isinstance(question, str) else ""
+            
             # Format input with <hl> tags around answer
-            start_idx = context.find(answer)
-            if start_idx == -1:
-                start_idx = context.lower().find(answer.lower())
-            if start_idx != -1:
-                end_idx = start_idx + len(answer)
-                highlighted_context = f"{context[:start_idx]}<hl> {context[start_idx:end_idx]} <hl>{context[end_idx:]}"
+            start_idx = c_str.find(a_str) if a_str else -1
+            if start_idx == -1 and a_str:
+                start_idx = c_str.lower().find(a_str.lower())
+                
+            if start_idx != -1 and a_str:
+                end_idx = start_idx + len(a_str)
+                highlighted_context = f"{c_str[:start_idx]}<hl> {c_str[start_idx:end_idx]} <hl>{c_str[end_idx:]}"
             else:
-                highlighted_context = f"<hl> {answer} <hl> {context}"
+                highlighted_context = f"<hl> {a_str} <hl> {c_str}"
             
             inputs.append(f"generate question: {highlighted_context}")
-            targets.append(question)
+            targets.append(q_str)
             
         model_inputs = tokenizer(inputs, max_length=512, truncation=True)
         labels = tokenizer(text_target=targets, max_length=64, truncation=True)

@@ -6,7 +6,7 @@ from src.generation.extractor import extract_keywords
 class VietnameseQAGenerator:
     def __init__(self, model_path: str = "namngo/pipeline-vit5-viquad-qg"):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.tokenizer = AutoTokenizer.from_pretrained(model_path)
+        self.tokenizer = AutoTokenizer.from_pretrained(model_path, use_fast=False)
         self.model = AutoModelForSeq2SeqLM.from_pretrained(model_path).to(self.device)
         
         # Add highlight special token if not present

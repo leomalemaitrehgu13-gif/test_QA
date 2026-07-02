@@ -10,7 +10,7 @@ from transformers import (
 
 def train_model(epochs: int = 5, batch_size: int = 8, output_dir: str = "./results"):
     model_name = "namngo/pipeline-vit5-viquad-qg"
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    tokenizer = AutoTokenizer.from_pretrained(model_name, use_fast=False)
     model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
     
     # Ensure special tokens dictionary includes <hl>

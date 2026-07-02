@@ -30,7 +30,9 @@ def train_model(epochs: int = 5, batch_size: int = 8, output_dir: str = "./resul
         targets = []
         for context, answer, question in zip(examples["context"], examples["answer"], examples["question"]):
             # Format input with <hl> tags around answer
-            start_idx = context.lower().find(answer.lower())
+            start_idx = context.find(answer)
+            if start_idx == -1:
+                start_idx = context.lower().find(answer.lower())
             if start_idx != -1:
                 end_idx = start_idx + len(answer)
                 highlighted_context = f"{context[:start_idx]}<hl> {context[start_idx:end_idx]} <hl>{context[end_idx:]}"
@@ -86,6 +88,7 @@ def train_model(epochs: int = 5, batch_size: int = 8, output_dir: str = "./resul
     best_model_path = "checkpoints/best_vit5_qg_model"
     os.makedirs(best_model_path, exist_ok=True)
     trainer.save_model(best_model_path)
+    tokenizer.save_pretrained(best_model_path)
     print(f"Model saved successfully to {best_model_path}")
 
 if __name__ == "__main__":

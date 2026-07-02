@@ -42,3 +42,4 @@ def test_train_model_mocked(mock_load_dataset, mock_model_class, mock_tokenizer_
     
     mock_trainer.train.assert_called_once()
     mock_trainer.save_model.assert_called_once_with("checkpoints/best_vit5_qg_model")
+    mock_tokenizer.save_pretrained.assert_called_once_with("checkpoints/best_vit5_qg_model")

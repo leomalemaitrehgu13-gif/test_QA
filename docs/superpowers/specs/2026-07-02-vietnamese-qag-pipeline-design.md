@@ -24,7 +24,9 @@ Hệ thống đồng thời hỗ trợ cả 2 dạng thẻ học:
 Hệ thống được tổ chức thành các module Python độc lập, dễ bảo trì và kiểm thử:
 
 ```
-├── requirements.txt            # Quản lý thư viện phụ thuộc (torch, transformers, underthesea, pytest)
+├── requirements.txt            # Quản lý thư viện phụ thuộc (torch, transformers, underthesea, pytest, datasets)
+├── data
+│   └── examples_ai_flashcard   # Chứa các file train.jsonl, validation.jsonl, test.jsonl từ repo tác giả
 ├── src
 │   ├── preprocessing
 │   │   ├── cleaner.py          # Làm sạch text thô (bỏ số trang, header, footer)
@@ -34,7 +36,8 @@ Hệ thống được tổ chức thành các module Python độc lập, dễ b
 │   └── generation
 │       ├── __init__.py
 │       ├── extractor.py        # Trích xuất từ khóa/cụm danh từ tiếng Việt (Keyword Extractor)
-│       └── generator.py        # Bộ tạo Q&A bằng mô hình ViT5 QG kết hợp Ranker
+│       ├── generator.py        # Bộ tạo Q&A bằng mô hình ViT5 QG kết hợp Ranker
+│       └── finetune.py         # Script fine-tune mô hình ViT5 QG trên tập dữ liệu chuyên ngành
 └── tests
     ├── preprocessing
     │   ├── test_cleaner.py
@@ -101,6 +104,21 @@ graph TD
     2. **Độ dài câu hỏi (Length penalty):** Câu hỏi tối ưu nên từ 6 đến 25 từ. Phạt điểm nếu câu hỏi quá ngắn (dưới 4 từ) hoặc quá dài (trên 35 từ).
     3. **Tính trùng lặp (Repetition check):** Điểm trừ nếu câu hỏi lặp lại nguyên văn quá nhiều từ trong ngữ cảnh mà không có sự biến đổi cấu trúc câu hỏi.
   * Chỉ giữ lại các câu hỏi đạt điểm chất lượng tối thiểu và xếp hạng lấy các câu hỏi hàng đầu.
+
+### 5.5. Script Huấn luyện/Finetune mô hình (`generation/finetune.py`)
+* **Mục tiêu:** Fine-tune mô hình `namngo/pipeline-vit5-viquad-qg` trên tập dữ liệu câu hỏi học phần Trí tuệ nhân tạo từ file `train.jsonl` và `validation.jsonl`.
+* **Cơ chế tiền xử lý dữ liệu (Data Preprocessing):**
+  * Đọc các file `.jsonl` để lấy `context`, `question`, và `answer`.
+  * Định dạng input đầu vào cho mô hình ViT5: Tìm vị trí của `answer` đầu tiên trong `context` và bao quanh bằng từ khóa đặc biệt `<hl>`: `generate question: {context_trước_answer} <hl> {answer} <hl> {context_sau_answer}`.
+  * Định dạng target đầu ra cho mô hình: `{question}`.
+  * Tokenize input và target bằng `AutoTokenizer`, đặt độ dài tối đa (max_length) cho input là 512 và target là 64.
+* **Tham số huấn luyện (Hyperparameters):**
+  * **Learning rate:** `5e-5` đến `1e-4` sử dụng bộ tối ưu hóa AdamW.
+  * **Batch size:** 8 hoặc 16 (tùy thuộc vào bộ nhớ GPU).
+  * **Epochs:** 5 - 10 epochs.
+  * **FP16:** Bật để tăng tốc độ huấn luyện trên GPU NVIDIA hỗ trợ Tensor Cores.
+  * **Evaluation:** Đánh giá điểm loss và ROUGE/BLEU trên tập validation sau mỗi epoch để chọn checkpoint tốt nhất.
+* **Đầu ra:** Lưu trữ model checkpoint tốt nhất vào thư mục `checkpoints/best_vit5_qg_model` để module `generator.py` có thể load và sử dụng trực tiếp cho tác vụ sinh câu hỏi thực tế.
 
 ---
 

@@ -78,7 +78,7 @@ def train_model(epochs: int = 5, batch_size: int = 8, output_dir: str = "./resul
         args=training_args,
         train_dataset=tokenized_dataset["train"],
         eval_dataset=tokenized_dataset["validation"],
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         data_collator=data_collator,
     )
     
